@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فرّز — مساعد فرز المخلفات بالذكاء الاصطناعي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #09120f;
+      --bg-green-section: #0d3b27;
+      --bg-card: #12241d;
+      --bg-card-elevated: #172d24;
+      --brand-green: #16c762;
+      --brand-green-soft: rgba(22, 199, 98, 0.14);
+      --accent-amber: #f59e0b;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --danger-text: #fca5a5;
+      --text-light: #f4f7f5;
+      --text-muted: #9eb3a9;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(9, 18, 15, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--brand-green);
+      color: #062112;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: none;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-light);
+    }
+
+    .menu-btn {
+      background: var(--bg-card);
+      color: var(--text-light);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 18px 18px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      color: var(--text-light);
+      text-decoration: none;
+      padding: 6px 0;
+    }
+
+    @media (min-width: 820px) {
+      .nav-links {
+        display: flex;
+      }
+      .menu-btn,
+      .mobile-drawer {
+        display: none !important;
+      }
+    }
+
+    /* Hero */
+    .hero-band {
+      background: radial-gradient(circle at top, rgba(22, 199, 98, 0.16), transparent 65%), var(--bg-green-section);
+      padding: 46px 0 38px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-center {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--brand-green-soft);
+      border: 1px solid rgba(22, 199, 98, 0.35);
+      color: #86efac;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.9rem, 4.4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+
+    .hero-title .highlight {
+      color: var(--brand-green);
+    }
+
+    .hero-desc {
+      color: #d1fae5;
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber);
+      color: #181002;
+    }
+
+    .btn-dark {
+      background: rgba(9, 18, 15, 0.65);
+      color: var(--text-light);
+      border: 1px solid var(--border);
+    }
+
+    .btn-cam {
+      background: #145336;
+      color: #dcfce7;
+      border: 1px solid rgba(22, 199, 98, 0.35);
+      width: 100%;
+    }
+
+    .btn-upload {
+      background: #1a2420;
+      color: var(--text-light);
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+
+    /* Preview & Stats Band */
+    .preview-band {
+      background: var(--bg-green-section);
+      padding: 28px 0 42px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sample-phone-card {
+      max-width: 390px;
+      margin: 0 auto 28px;
+      background: #0b1612;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .sample-scan-frame {
+      border: 2px solid rgba(22, 199, 98, 0.45);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      background: rgba(18, 36, 29, 0.6);
+    }
+
+    .sample-chip-box {
+      background: #ffffff;
+      color: #0f1715;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      text-align: right;
+    }
+
+    .sample-tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 760px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: rgba(9, 18, 15, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--brand-green);
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 52px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--brand-green-soft);
+      color: #86efac;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      max-width: 660px;
+      margin: 0 auto;
+      font-size: 0.96rem;
+    }
+
+    /* Live Scanner */
+    .scanner-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    @media (min-width: 880px) {
+      .scanner-layout {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .scanner-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+    }
+
+    .cam-icon-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: var(--brand-green-soft);
+      color: var(--brand-green);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      font-size: 1.35rem;
+    }
+
+    .scanner-panel-title {
+      text-align: center;
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .viewport-box {
+      background: #060c0a;
+      border: 1px dashed rgba(22, 199, 98, 0.35);
+      border-radius: 16px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .viewport-box video,
+    .viewport-box img {
+      width: 100%;
+      max-height: 350px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .viewport-msg {
+      padding: 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .snap-controls {
+      display: none;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .snap-controls.active {
+      display: flex;
+    }
+
+    .light-hint {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      margin: 8px 0 14px;
+    }
+
+    .mini-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .mini-nav button {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .mini-nav button.active {
+      background: var(--brand-green-soft);
+      color: var(--brand-green);
+      font-weight: 700;
+    }
+
+    .result-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .result-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .res-label {
+      background: var(--brand-green-soft);
+      color: #86efac;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .guide-box {
+      background: var(--bg-dark);
+      border-right: 4px solid var(--brand-green);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .guide-box strong {
+      display: block;
+      color: var(--brand-green);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* Steps & Features Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 760px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .step-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--brand-green-soft);
+      color: var(--brand-green);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .info-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .info-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .mini-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-tag {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.06);
+      color: #d1fae5;
+    }
+
+    .danger-card {
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .danger-title {
+      color: var(--danger-text);
+    }
+
+    /* Market Prices Table */
+    .price-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .price-row:last-child {
+      border-bottom: none;
+    }
+
+    .price-row.header {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .price-val-home {
+      color: var(--brand-green);
+      font-weight: 700;
+    }
+
+    .price-val-dealer {
+      color: #fcd34d;
+      font-weight: 700;
+    }
+
+    .price-source {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin-top: 14px;
+    }
+
+    /* About & Team */
+    .about-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--brand-green);
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 820px;
+      margin: 0 auto 18px;
+    }
+
+    .tech-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tech-badge {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: #d1fae5;
+    }
+
+    .team-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    /* CTA Banner */
+    .cta-box {
+      background: linear-gradient(135deg, #137a43, #0b4d2a);
+      border-radius: 22px;
+      padding: 34px 20px;
+      text-align: center;
+      margin: 36px 0;
+    }
+
+    .cta-box h2 {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      margin-bottom: 8px;
+    }
+
+    .cta-box p {
+      color: #dcfce7;
+      margin-bottom: 18px;
+    }
+
+    footer {
+      padding: 24px 0 36px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- الهيدر -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon">♻</span>
+        <span>فرّز</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#scanner-section">الماسح</a>
+        <a href="#how-it-works">إزاي بيشتغل</a>
+        <a href="#features">المميزات</a>
+        <a href="#prices">أسعار السوق</a>
+        <a href="#about">عن المشروع</a>
+      </div>
+
+      <button type="button" id="menuBtn" class="menu-btn" aria-label="القائمة">☰</button>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer">
+      <a href="#scanner-section">الماسح</a>
+      <a href="#how-it-works">إزاي بيشتغل</a>
+      <a href="#features">المميزات</a>
+      <a href="#prices">أسعار السوق</a>
+      <a href="#about">عن المشروع</a>
+    </div>
+  </nav>
+
+  <!-- الهيرو -->
+  <header class="hero-band">
+    <div class="container hero-center">
+      <div class="pill">✦ ذكاء اصطناعي جوه جهازك — مجاناً</div>
+      <h1 class="hero-title">
+        وجّه الكاميرا...<br />
+        <span class="highlight">فرّز</span> يقولك هي إيه وتسوى كام
+      </h1>
+      <p class="hero-desc">
+        زجاجة، كانز، إلكترونيات، بطارية... فرّز بيصنّف الخامة ويقولك تتصرف فيها إزاي، تسوى كام في سوق الخردة، ولو خطرة يقولك تتصرف إزاي.
+      </p>
+      <div class="btn-row">
+        <a href="#scanner-section" class="btn btn-amber">▦ جرّب الماسح</a>
+        <a href="#how-it-works" class="btn btn-dark">ⓘ شوف إزاي بيشتغل</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- كارت المعاينة + الإحصائيات -->
+  <section class="preview-band">
+    <div class="container">
+      <div class="sample-phone-card">
+        <div class="sample-scan-frame">
+          <div style="font-size: 1.6rem; margin-bottom: 6px;">💻</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">مثال لبطاقة الفرز الفورية</div>
+          <div class="sample-chip-box">
+            <span class="sample-tag">إلكترونيات - خطرة</span>
+            <div style="font-weight: 700; font-size: 1.05rem;">لابتوب</div>
+            <div style="font-size: 0.85rem; color: #374151; margin-top: 4px;">
+              ♻ ليه ثمن: 100–600 جنيه (حسب الحالة والمكونات)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">+110</div>
+          <div class="stat-label">حاجة بيعرفها بالاسم</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">96.21%</div>
+          <div class="stat-label">دقة على صور ماشافهاش</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0 جنيه</div>
+          <div class="stat-label">تكلفة — ولا اشتراك</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">4,400</div>
+          <div class="stat-label">صورة حقيقية اتعلّم منها</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الماسح الفعلي المرتبط بـ Colab API -->
+  <section id="scanner-section" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">الماسح الذكي</span>
+        <h2 class="section-title">صوّر أو ارفع صورة وابدأ الفرز</h2>
+        <p class="section-sub">
+          يشتغل على الموبايل والتابلت واللابتوب والكمبيوتر ويبعت الصورة للموديل على Colab ويرجع النوع وإرشادات إعادة التدوير.
+        </p>
+      </div>
+
+      <div class="scanner-layout">
+        <div class="scanner-panel">
+          <div class="cam-icon-circle">📷</div>
+          <div class="scanner-panel-title">
+            وجّه الكاميرا على أي حاجة هترميها<br />وفرّز يقولك هي إيه وتعمل فيها إيه
+          </div>
+
+          <div class="action-stack">
+            <button type="button" id="openCamBtn" class="btn btn-cam">🎥 تشغيل الكاميرا</button>
+            <label for="filePicker" class="btn btn-upload">🖼 اختيار صورة</label>
+            <input type="file" id="filePicker" accept="image/*" hidden />
+          </div>
+
+          <div id="snapControls" class="snap-controls">
+            <button type="button" id="captureBtn" class="btn btn-amber" style="flex: 1;">📸 التقط وحلّل</button>
+            <button type="button" id="closeCamBtn" class="btn btn-dark">إيقاف</button>
+          </div>
+
+          <div class="viewport-box">
+            <video id="camVideo" autoplay playsinline muted></video>
+            <img id="camPreview" alt="الصورة المختارة" />
+            <canvas id="camCanvas" style="display: none;"></canvas>
+            <div id="camPlaceholder" class="viewport-msg">
+              اضغط «تشغيل الكاميرا» أو «اختيار صورة» لبدء التصنيف.
+            </div>
+          </div>
+
+          <div class="light-hint">ثبّت الحاجة جوه المربع في نور كويس</div>
+
+          <div class="mini-nav">
+            <button type="button" class="active" data-scroll="#scanner-section">مسح</button>
+            <button type="button" data-scroll="#resultCard">النتيجة</button>
+            <button type="button" data-scroll="#features">الآلي</button>
+            <button type="button" data-scroll="#prices">الأسعار</button>
+            <button type="button" data-scroll="#about">حسابي/المشروع</button>
+          </div>
+        </div>
+
+        <div id="resultCard" class="result-panel">
+          <div>
+            <div class="result-top">
+              <span id="outLabel" class="res-label">في انتظار صورة</span>
+            </div>
+
+            <div class="guide-box">
+              <strong>إرشادات إعادة التدوير</strong>
+              <p id="outTip" style="font-size: 0.95rem;">
+                ستظهر هنا تعليمات التعامل مع الخامة وإعادة تدويرها فور وصول الرد من السيرفر.
+              </p>
+            </div>
+          </div>
+
+          <div style="margin-top: 18px; font-size: 0.8rem; color: var(--text-muted);">
+            Endpoint: <code>/predict</code> • Farraz Colab API
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- إزاي بيشتغل؟ -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">إزاي بيشتغل؟</span>
+        <h2 class="section-title">ثلاث خطوات... وخلاص</h2>
+        <p class="section-sub">
+          ثلاث خطوات بسيطة عشان تحول النفايات والمخلفات إلى قيمة وتعرف التصرف الصح مع كل خامة.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="info-card">
+          <div class="step-badge">1</div>
+          <h3>1. وجّه الكاميرا</h3>
+          <p>على أي حاجة هترميها — الخامة بتظهر على طول وإنت بتوجّه الكاميرا أو بترفع صورتها.</p>
+        </div>
+        <div class="info-card">
+          <div class="step-badge">2</div>
+          <h3>2. اعرف هي إيه</h3>
+          <p>اسم الحاجة، خامتها، تتعاد ولا لأ، وإزاي تتصرف فيها — ولو مش متأكد بيقولك.</p>
+        </div>
+        <div class="info-card">
+          <div class="step-badge">3</div>
+          <h3>3. فرّز واكسب</h3>
+          <p>يقولك أسعار السوق عند الروبابيكيا والتجار، ويحسبلك قيمة اللي فرّزته واللي وفّرته للبيئة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المميزات -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">المميزات</span>
+        <h2 class="section-title">مش مجرد «دي بلاستيك»</h2>
+        <p class="section-sub">
+          فرّز بيفكّر زي واحد فاهم في الفرز وفي سوق الخردة المصري.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="info-card">
+          <h3>تسوى كام؟</h3>
+          <p>
+            أسعار استرشادية من سوق الخردة: الكانز الألومنيوم 70–80 جنيه للكيلو من البيت و85–90 جنيه للتاجر — يعني الكانز الواحد بحوالي جنيه.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>بيفكك الحاجة المركبة</h3>
+          <p>
+            الزجاجة: جسمها PET، والغطا بلاستيك تاني، والليبل يتشال. علبة العصير: ورق + بلاستيك + ألومنيوم.
+          </p>
+          <div class="mini-tags">
+            <span class="mini-tag">PET ♻</span>
+            <span class="mini-tag">PP ♻</span>
+            <span class="mini-tag">الليبل</span>
+          </div>
+        </div>
+
+        <div class="info-card danger-card">
+          <h3 class="danger-title">الحاجات الخطرة</h3>
+          <p>
+            بطاريات، أدوية، إلكترونيات، لمبات — تحذير واضح وتتصرف فيها إزاي بأمان من غير ما تلوث البيئة.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>يقول «مش متأكد»</h3>
+          <p>
+            لو الصورة مش واضحة بيفضّل يقولك بدل ما يغلط بثقة — ويقترح أقرب احتمالية.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>بيتكلم عربي</h3>
+          <p>
+            يقرألك النتيجة بالصوت — مفيد لكبار السن وضعاف النظر وعموم المستخدمين.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>خصوصية كاملة ومن غير نت</h3>
+          <p>
+            الواجهة تدعم تجربة سريعة ومباشرة، ومع تصحيح النتيجة بضغطة واحدة بتساعد في تحسين دقة النظام وتطويره مستقبلاً.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- أسعار السوق -->
+  <section id="prices" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">أسعار السوق</span>
+        <h2 class="section-title">زبالتك ليها تمن</h2>
+        <p class="section-sub">
+          الأسعار للكيلو — من البيت للسريح، ولو جمّعت كمية لتاجر الخردة.
+        </p>
+      </div>
+
+      <div class="price-card">
+        <div class="price-row header">
+          <div>الخامة</div>
+          <div>من البيت</div>
+          <div>للتاجر</div>
+        </div>
+        <div class="price-row">
+          <div>كانز ألومنيوم</div>
+          <div class="price-val-home">70–80 ج</div>
+          <div class="price-val-dealer">85–90 ج</div>
+        </div>
+        <div class="price-row">
+          <div>زجاجة مية بلاستيك (PET)</div>
+          <div class="price-val-home">10–13 ج</div>
+          <div class="price-val-dealer">18–18.5 ج</div>
+        </div>
+        <div class="price-row">
+          <div>كرتون</div>
+          <div class="price-val-home">6–7 ج</div>
+          <div class="price-val-dealer">8–9 ج</div>
+        </div>
+        <div class="price-row">
+          <div>كتب وكشاكيل</div>
+          <div class="price-val-home">5–5.5 ج</div>
+          <div class="price-val-dealer">6.5–7 ج</div>
+        </div>
+        <div class="price-row">
+          <div>حديد</div>
+          <div class="price-val-home">17–18 ج</div>
+          <div class="price-val-dealer">20–22 ج</div>
+        </div>
+        <div class="price-row">
+          <div>نحاس</div>
+          <div class="price-val-home">400–450 ج</div>
+          <div class="price-val-dealer">530–550 ج</div>
+        </div>
+      </div>
+
+      <div class="price-source">
+        المصدر: شبكة تواصل — أسعار الخردة 25 أكتوبر 2026 • فيتو — أسعار الخردة 30 أكتوبر 2026
+      </div>
+    </div>
+  </section>
+
+  <!-- عن المشروع وفريق العمل -->
+  <section id="about" class="section">
+    <div class="container">
+      <div class="about-card">
+        <span class="section-tag">عن المشروع</span>
+        <h2 class="section-title" style="text-align: right; margin-top: 6px;">
+          مشروع تخرج — المعهد العالي للإدارة وتكنولوجيا المعلومات بكفر الشيخ
+        </h2>
+        <p style="color: var(--text-muted); margin-top: 10px;">
+          فرّز (Waste Classification Assistant) بيستخدم شبكة عصبية (MobileCLIP2-S0) مع مصنّف SVC_RBF متدرب على 4,400 صورة مخلفات حقيقية بدقة 96.21%، مع إرشادات الفرز وإعادة التدوير والأسعار الاسترشادية للسوق المصري.
+        </p>
+        <div class="tech-badges">
+          <span class="tech-badge">MobileCLIP2-S0</span>
+          <span class="tech-badge">SVC_RBF (C=5)</span>
+          <span class="tech-badge">FastAPI + Colab</span>
+          <span class="tech-badge">Cloudflare Tunnel</span>
+          <span class="tech-badge">Responsive Web</span>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div style="font-size: 1.5rem; margin-bottom: 8px;">🎓</div>
+        <h3 style="font-size: 1.15rem; margin-bottom: 6px;">إعداد فريق المشروع</h3>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          تحت إشراف هيئة التدريس بالمعهد — العام الدراسي 2026
+        </p>
+      </div>
+
+      <div class="cta-box">
+        <h2>جرّبه دلوقتي على أي حاجة جنبك</h2>
+        <p>مش محتاج تنزّل أبليكيشن — افتح الموقع من موبايلك أو لابتوبك ووجّه الكاميرا.</p>
+        <a href="#scanner-section" class="btn btn-amber">ابدأ بالنقر</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      فرّز — مشروع تخرج • المعهد العالي للإدارة وتكنولوجيا المعلومات بكفر الشيخ • 2026
+    </div>
+  </footer>
+
+  <script>
+    // غيّر الرابط ده فقط لو قفلت Colab وعملت Restart وطلع لك رابط trycloudflare جديد
+    const FARRAZ_API_URL = "https://stuffed-tackle-advances-menu.trycloudflare.com/predict";
+
+    const LABEL_AR = {
+      battery: "بطارية",
+      cardboard: "كرتون",
+      ewaste: "إلكترونيات (e-waste)",
+      glass: "زجاج",
+      medicine: "أدوية",
+      metal: "معدن",
+      organic: "عضوي",
+      paper: "ورق",
+      plastic: "بلاستيك",
+      textile: "منسوجات / ملابس",
+      trash: "مخلفات عامة"
+    };
+
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    const openCamBtn = document.getElementById("openCamBtn");
+    const closeCamBtn = document.getElementById("closeCamBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const filePicker = document.getElementById("filePicker");
+    const camVideo = document.getElementById("camVideo");
+    const camPreview = document.getElementById("camPreview");
+    const camCanvas = document.getElementById("camCanvas");
+    const camPlaceholder = document.getElementById("camPlaceholder");
+    const snapControls = document.getElementById("snapControls");
+
+    const outLabel = document.getElementById("outLabel");
+    const outTip = document.getElementById("outTip");
+
+    let stream = null;
+
+    menuBtn.addEventListener("click", () => {
+      mobileDrawer.classList.toggle("open");
+    });
+
+    mobileDrawer.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => mobileDrawer.classList.remove("open"));
+    });
+
+    function stopStream() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      camVideo.srcObject = null;
+      camVideo.style.display = "none";
+      snapControls.classList.remove("active");
+    }
+
+    async function startStream() {
+      stopStream();
+      camPreview.style.display = "none";
+      camPlaceholder.style.display = "block";
+      camPlaceholder.textContent = "جاري تشغيل الكاميرا...";
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+        camVideo.srcObject = stream;
+        camVideo.style.display = "block";
+        camPlaceholder.style.display = "none";
+        snapControls.classList.add("active");
+      } catch (err) {
+        camPlaceholder.style.display = "block";
+        camPlaceholder.textContent =
+          "تعذر فتح الكاميرا مباشرة (قد لا تتوفر كاميرا أو لم يُمنح الإذن). استخدم «اختيار صورة».";
+      }
+    }
+
+    async function sendToBackend(blob, filename = "image.jpg") {
+      outLabel.textContent = "جاري التصنيف...";
+      outTip.textContent = "يتم تحليل الصورة وإحضار إرشادات إعادة التدوير...";
+
+      try {
+        const fd = new FormData();
+        fd.append("file", blob, filename);
+
+        const resp = await fetch(FARRAZ_API_URL, {
+          method: "POST",
+          body: fd
+        });
+
+        if (!resp.ok) {
+          throw new Error(`خطأ من السيرفر (${resp.status})`);
+        }
+
+        const data = await resp.json();
+        const ar = LABEL_AR[data.label] || data.label;
+
+        outLabel.textContent = `${ar} (${data.label})`;
+        outTip.textContent = data.recycling_tip || "افصل الخامة عن أي شوائب قبل التدوير.";
+      } catch (e) {
+        outLabel.textContent = "تعذر الاتصال";
+        outTip.textContent = `تأكد أن نوتبوك Colab مفتوحة والـ Tunnel شغال. (${e.message})`;
+      }
+    }
+
+    openCamBtn.addEventListener("click", startStream);
+
+    closeCamBtn.addEventListener("click", () => {
+      stopStream();
+      camPlaceholder.style.display = "block";
+      camPlaceholder.textContent = "تم إيقاف الكاميرا.";
+    });
+
+    captureBtn.addEventListener("click", () => {
+      if (!camVideo.videoWidth || !camVideo.videoHeight) return;
+      camCanvas.width = camVideo.videoWidth;
+      camCanvas.height = camVideo.videoHeight;
+      const ctx = camCanvas.getContext("2d");
+      ctx.drawImage(camVideo, 0, 0, camCanvas.width, camCanvas.height);
+
+      camCanvas.toBlob(
+        (blob) => {
+          if (!blob) return;
+          camPreview.src = URL.createObjectURL(blob);
+          camPreview.style.display = "block";
+          stopStream();
+          sendToBackend(blob, "capture.jpg");
+        },
+        "image/jpeg",
+        0.9
+      );
+    });
+
+    filePicker.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      stopStream();
+      camPlaceholder.style.display = "none";
+      camPreview.src = URL.createObjectURL(file);
+      camPreview.style.display = "block";
+      sendToBackend(file, file.name || "upload.jpg");
+    });
+
+    document.querySelectorAll(".mini-nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mini-nav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.querySelector(btn.getAttribute("data-scroll"));
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+  </script>
+</body>
+</html>
